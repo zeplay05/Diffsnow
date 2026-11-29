@@ -163,9 +163,9 @@ function App() {
     const imgUrl = savedUrl || '/asset/diffsnow-bg.png';
     document.body.style.backgroundImage = [
       `linear-gradient(rgba(0,0,0,${darkAlpha}),rgba(0,0,0,${darkAlpha2}))`,
-      'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.12) 0%, transparent 65%)',
       `url('${imgUrl}')`
     ].join(',');
+    document.body.style.backgroundColor = '#030712';
     document.body.style.backgroundSize = 'cover';
     document.body.style.backgroundPosition = 'center';
     document.body.style.backgroundRepeat = 'no-repeat';

@@ -24,17 +24,16 @@ html, body {
 }
 
 body {
-  background-color: #000000;
+  background-color: #030712;
   color: #ffffff;
   font-family: var(--font-chakra-petch);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   position: relative;
   background-image: 
-    linear-gradient(rgba(3, 15, 30, 0.42), rgba(2, 6, 23, 0.68)),
-    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.15) 0%, transparent 65%),
+    linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.70)),
     url('/asset/diffsnow-bg.png');
-  background-size: cover, cover, cover;
+  background-size: cover;
   background-position: center;
   background-attachment: fixed;
   background-repeat: no-repeat;
