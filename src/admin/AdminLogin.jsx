@@ -41,7 +41,8 @@ export default function AdminLogin({ onLoginSuccess, onBackToHome, uiSettings })
     <div 
       className="admin-login-wrapper"
       style={{
-        backgroundImage: `radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.12) 0%, rgba(6, 16, 32, 0.95) 100%), url('${loginBg}')`,
+        backgroundColor: '#030712',
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.92)), url('${loginBg}')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat'

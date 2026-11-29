@@ -30,11 +30,11 @@ export const DEFAULT_UI_SETTINGS = {
   gangName: 'DIFFSNOW',
   subtitle: 'ICE & SNOW DOMINION',
   buttonText: 'DIFFSNOW',
-  logoUrl: '',
-  menuLogoUrl: '',
-  loginLogoUrl: '',
-  loginBgUrl: '',
-  bgUrl: '',
+  logoUrl: '/asset/diffsnow-logo.png',
+  menuLogoUrl: '/asset/diffsnow-logo.png',
+  loginLogoUrl: '/asset/diffsnow-logo.png',
+  loginBgUrl: '/asset/diffsnow-bg.png',
+  bgUrl: '/asset/diffsnow-bg.png',
   bgOpacity: 40,
   theme: 'Apex Azure'
 };
