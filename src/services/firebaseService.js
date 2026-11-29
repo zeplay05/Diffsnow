@@ -31,6 +31,7 @@ export const DEFAULT_UI_SETTINGS = {
   subtitle: 'ICE & SNOW DOMINION',
   buttonText: 'DIFFSNOW',
   logoUrl: '',
+  menuLogoUrl: '',
   bgUrl: '',
   bgOpacity: 40,
   theme: 'Apex Azure'

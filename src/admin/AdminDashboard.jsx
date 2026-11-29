@@ -274,6 +274,7 @@ export default function AdminDashboard({
           if (ui.subtitle !== undefined) setSubtitle(ui.subtitle);
           if (ui.buttonText !== undefined) setButtonText(ui.buttonText);
           if (ui.logoUrl) setLogoInput(ui.logoUrl);
+          if (ui.menuLogoUrl) setMenuLogoInput(ui.menuLogoUrl);
           if (ui.bgUrl) setBgInput(ui.bgUrl);
           if (ui.bgOpacity !== undefined) setBgOpacity(Number(ui.bgOpacity));
           if (ui.theme) setSelectedTheme(ui.theme);
@@ -647,7 +648,9 @@ export default function AdminDashboard({
 
   // Appearance & Branding State
   const [logoInput, setLogoInput] = useState(() => uiSettings?.logoUrl || centerLogoUrl || localStorage.getItem('triples_logo_url') || '/asset/LOGO DIFFSNOW.png');
+  const [menuLogoInput, setMenuLogoInput] = useState(() => uiSettings?.menuLogoUrl || localStorage.getItem('diffsnow_menu_logo_url') || '/asset/LOGO DIFFSNOW.png');
   const currentLogo = logoInput || centerLogoUrl || uiSettings?.logoUrl || logoImg;
+  const currentMenuLogo = menuLogoInput || currentLogo;
   const [bgInput, setBgInput] = useState(() => uiSettings?.bgUrl || localStorage.getItem('triples_bg_url') || '/asset/diffsnow-bg.png');
   const [bgOpacity, setBgOpacity] = useState(() => Number(uiSettings?.bgOpacity ?? (localStorage.getItem('triples_bg_opacity') || 40)));
   const [selectedTheme, setSelectedTheme] = useState(() => uiSettings?.theme || localStorage.getItem('triples_theme') || 'Apex Azure');
@@ -661,6 +664,7 @@ export default function AdminDashboard({
       if (uiSettings.subtitle !== undefined) setSubtitle(uiSettings.subtitle);
       if (uiSettings.buttonText !== undefined) setButtonText(uiSettings.buttonText);
       if (uiSettings.logoUrl) setLogoInput(uiSettings.logoUrl);
+      if (uiSettings.menuLogoUrl) setMenuLogoInput(uiSettings.menuLogoUrl);
       if (uiSettings.bgUrl) setBgInput(uiSettings.bgUrl);
       if (uiSettings.bgOpacity !== undefined) setBgOpacity(Number(uiSettings.bgOpacity));
       if (uiSettings.theme) setSelectedTheme(uiSettings.theme);
@@ -1154,6 +1158,7 @@ export default function AdminDashboard({
     const cleanSubtitle = subtitle.trim() || 'ICE & SNOW DOMINION';
     const cleanButtonText = buttonText.trim() || cleanGangName;
     const cleanLogoUrl = logoInput.trim() || '/asset/LOGO DIFFSNOW.png';
+    const cleanMenuLogoUrl = menuLogoInput.trim() || cleanLogoUrl;
     const cleanBgUrl = bgInput.trim() || '/asset/diffsnow-bg.png';
 
     const newSettings = {
@@ -1162,6 +1167,7 @@ export default function AdminDashboard({
       subtitle: cleanSubtitle,
       buttonText: cleanButtonText,
       logoUrl: cleanLogoUrl,
+      menuLogoUrl: cleanMenuLogoUrl,
       bgUrl: cleanBgUrl,
       bgOpacity: Number(bgOpacity),
       theme: selectedTheme,
@@ -1171,6 +1177,7 @@ export default function AdminDashboard({
     localStorage.setItem('diffsnow_subtitle', cleanSubtitle);
     localStorage.setItem('diffsnow_button_text', cleanButtonText);
     localStorage.setItem('triples_logo_url', cleanLogoUrl);
+    localStorage.setItem('diffsnow_menu_logo_url', cleanMenuLogoUrl);
     localStorage.setItem('triples_bg_url', cleanBgUrl);
     localStorage.setItem('triples_bg_opacity', String(bgOpacity));
 
@@ -1217,6 +1224,40 @@ export default function AdminDashboard({
         ctx.drawImage(img, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/png', 0.9);
         setLogoInput(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadMenuLogoFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 256;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          }
+        } else {
+          if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        setMenuLogoInput(dataUrl);
       };
       img.src = ev.target.result;
     };
@@ -1344,7 +1385,7 @@ export default function AdminDashboard({
           </svg>
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <img src={currentLogo} alt={gangName} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+          <img src={currentMenuLogo} alt={gangName} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
           <span style={{ fontWeight: 800, fontSize: '15px', letterSpacing: '0.12em', color: '#ffffff', textTransform: 'uppercase' }}>
             {gangName}
           </span>
@@ -1393,7 +1434,7 @@ export default function AdminDashboard({
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  <img src={currentLogo} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }} />
+                  <img src={currentMenuLogo} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }} />
                 </div>
                 <div>
                   <div style={{ fontWeight: '900', fontSize: '13px', color: '#fff', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -1857,7 +1898,7 @@ export default function AdminDashboard({
                       const rankNum = getRankNumber(item);
                       const rawAvatar = (item.imageUrl || item.avatar || '').trim();
                       const isDefault = !rawAvatar || rawAvatar.includes('LOGO DIFFSNOW') || rawAvatar.includes('LOGO_NO.BK_Sameweknow') || rawAvatar.includes('LOGO%20DIFFSNOW');
-                      const avatarSrc = isDefault ? currentLogo : rawAvatar;
+                      const avatarSrc = isDefault ? currentMenuLogo : rawAvatar;
 
                       return (
                         <tr key={item.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
@@ -1868,8 +1909,8 @@ export default function AdminDashboard({
                                 alt={name}
                                 style={{ width: '100%', height: '100%', objectFit: isDefault ? 'contain' : 'cover' }}
                                 onError={e => {
-                                  if (e.target.src !== currentLogo) {
-                                    e.target.src = currentLogo;
+                                  if (e.target.src !== currentMenuLogo) {
+                                    e.target.src = currentMenuLogo;
                                   }
                                 }}
                               />
@@ -2686,6 +2727,106 @@ export default function AdminDashboard({
                     </div>
                     <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '8px' }}>
                       รองรับทั้ง URL รูปภาพบนเว็บ หรือกดปุ่ม "เลือกรูปจากเครื่อง" เพื่ออัปโหลดไฟล์รูปภาพของคุณ
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. Menu / Sidebar Logo Image (ช่องเปลี่ยนรูปโลโก้ตรงเมนูมุมบน & รายชื่อ) */}
+              <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+                  <span>🔴 รูปภาพโลโก้ตรงเมนู (Menu & Sidebar Logo Image)</span>
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+                  <div style={{
+                    width: '80px',
+                    height: '80px',
+                    borderRadius: '16px',
+                    background: 'rgba(8, 22, 42, 0.8)',
+                    border: '2px solid rgba(56, 189, 248, 0.4)',
+                    boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)',
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '6px'
+                  }}>
+                    <img
+                      src={menuLogoInput || currentMenuLogo}
+                      alt="Menu Logo Preview"
+                      style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                      onError={e => { e.target.src = logoImg; }}
+                    />
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: '260px' }}>
+                    <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                      <input
+                        value={menuLogoInput}
+                        onChange={e => setMenuLogoInput(e.target.value)}
+                        placeholder="ใส่ลิงก์รูปภาพ หรือกดอัปโหลดไฟล์สำหรับเมนู..."
+                        style={{ ...INPUT, flex: 1, border: '1px solid rgba(56, 189, 248, 0.2)' }}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                      <label style={{
+                        padding: '8px 16px',
+                        background: 'rgba(56, 189, 248, 0.15)',
+                        border: '1px solid rgba(56, 189, 248, 0.4)',
+                        color: '#38bdf8',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        transition: 'all 0.2s',
+                      }}>
+                        📁 เลือกรูปจากเครื่อง
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadMenuLogoFile}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setMenuLogoInput(logoInput || '/asset/LOGO DIFFSNOW.png')}
+                        style={{
+                          padding: '8px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: 'rgba(255, 255, 255, 0.7)',
+                          borderRadius: '10px',
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ใช้รูปเดียวกับโลโก้กลาง
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMenuLogoInput('/asset/LOGO DIFFSNOW.png')}
+                        style={{
+                          padding: '8px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: 'rgba(255, 255, 255, 0.6)',
+                          borderRadius: '10px',
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        รีเซ็ตเป็นรูปเริ่มต้น
+                      </button>
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '8px' }}>
+                      ใช้สำหรับเปลี่ยนรูปโลโก้ตรงเมนูด้านบน (DIFFSNOW • ONLINE) และรูปเริ่มต้นในตารางรายชื่อสมาชิก
                     </div>
                   </div>
                 </div>
