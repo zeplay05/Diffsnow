@@ -32,6 +32,7 @@ export const AdminDashboardPage = ({ onNavigateToPublic, onRefreshData, ...props
       <AdminLogin 
         onLoginSuccess={handleLoginSuccess}
         onBackToHome={handleGoToLiveSite}
+        uiSettings={props.uiSettings}
       />
     );
   }

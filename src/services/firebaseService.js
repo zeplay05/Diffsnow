@@ -32,6 +32,8 @@ export const DEFAULT_UI_SETTINGS = {
   buttonText: 'DIFFSNOW',
   logoUrl: '',
   menuLogoUrl: '',
+  loginLogoUrl: '',
+  loginBgUrl: '',
   bgUrl: '',
   bgOpacity: 40,
   theme: 'Apex Azure'
@@ -361,7 +363,16 @@ export const fetchSharedUiSettings = async () => {
     const response = await fetch(url);
     if (!response.ok) return null;
     const saved = await response.json();
-    return saved ? { ...DEFAULT_UI_SETTINGS, ...saved } : null;
+    if (saved) {
+      const merged = { ...DEFAULT_UI_SETTINGS, ...saved };
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('diffsnow_shared_ui_settings', JSON.stringify(merged));
+        }
+      } catch {}
+      return merged;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -370,6 +381,11 @@ export const fetchSharedUiSettings = async () => {
 export const saveSharedUiSettings = async (settings) => {
   const { dbUrl, secretToken } = getFirebaseConfig();
   const next = { ...DEFAULT_UI_SETTINGS, ...settings };
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('diffsnow_shared_ui_settings', JSON.stringify(next));
+    }
+  } catch {}
   if (!dbUrl) return next;
   const token = secretToken || DEFAULT_FIREBASE_SECRET;
   let url = `${dbUrl.replace(/\/$/, '')}/siteSettings/ui.json`;

@@ -39,12 +39,36 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   // Logo URL State
-  const [centerLogoUrl, setCenterLogoUrl] = useState(getCenterLogoUrl());
+  const [centerLogoUrl, setCenterLogoUrl] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('diffsnow_shared_ui_settings');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed?.logoUrl) return parsed.logoUrl;
+        }
+      }
+    } catch {}
+    return getCenterLogoUrl();
+  });
   const [musicSettings, setMusicSettings] = useState(DEFAULT_MUSIC_SETTINGS);
-  const [uiSettings, setUiSettings] = useState(() => ({
-    ...DEFAULT_UI_SETTINGS,
-    theme: 'Apex Azure'
-  }));
+  const [uiSettings, setUiSettings] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('diffsnow_shared_ui_settings');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && typeof parsed === 'object') {
+            return { ...DEFAULT_UI_SETTINGS, ...parsed };
+          }
+        }
+      }
+    } catch {}
+    return {
+      ...DEFAULT_UI_SETTINGS,
+      theme: 'Apex Azure'
+    };
+  });
 
   // Listen to hash / url changes for admin route
   useEffect(() => {

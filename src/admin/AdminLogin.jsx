@@ -1,10 +1,25 @@
 import React, { useState } from 'react';
 import './admin.css';
 
-export default function AdminLogin({ onLoginSuccess, onBackToHome }) {
+export default function AdminLogin({ onLoginSuccess, onBackToHome, uiSettings }) {
   const [tokenInput, setTokenInput] = useState('');
   const [showToken, setShowToken] = useState(false);
   const [error, setError] = useState('');
+
+  // Read cached UI settings to prevent flash
+  const effectiveSettings = (() => {
+    if (uiSettings) return uiSettings;
+    try {
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('diffsnow_shared_ui_settings');
+        if (cached) return JSON.parse(cached);
+      }
+    } catch {}
+    return null;
+  })();
+
+  const loginLogo = effectiveSettings?.loginLogoUrl || effectiveSettings?.logoUrl || '/asset/diffsnow-logo.png';
+  const loginBg = effectiveSettings?.loginBgUrl || effectiveSettings?.bgUrl || '/asset/diffsnow-bg.png';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,7 +41,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToHome }) {
     <div 
       className="admin-login-wrapper"
       style={{
-        backgroundImage: `radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.12) 0%, rgba(6, 16, 32, 0.95) 100%), url(/asset/diffsnow-bg.png)`,
+        backgroundImage: `radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.12) 0%, rgba(6, 16, 32, 0.95) 100%), url('${loginBg}')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat'
@@ -36,7 +51,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToHome }) {
         {/* Emblem Logo on Login */}
         <div className="admin-login-header">
           <img 
-            src="/asset/diffsnow-logo.png" 
+            src={loginLogo} 
             alt="Diffsnow Emblem" 
             className="admin-login-crest"
             onError={(e) => { e.currentTarget.src = '/asset/diffsnow-logo.png'; }}

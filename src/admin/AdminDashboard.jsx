@@ -275,6 +275,8 @@ export default function AdminDashboard({
           if (ui.buttonText !== undefined) setButtonText(ui.buttonText);
           if (ui.logoUrl) setLogoInput(ui.logoUrl);
           if (ui.menuLogoUrl) setMenuLogoInput(ui.menuLogoUrl);
+          if (ui.loginLogoUrl !== undefined) setLoginLogoInput(ui.loginLogoUrl);
+          if (ui.loginBgUrl !== undefined) setLoginBgInput(ui.loginBgUrl);
           if (ui.bgUrl) setBgInput(ui.bgUrl);
           if (ui.bgOpacity !== undefined) setBgOpacity(Number(ui.bgOpacity));
           if (ui.theme) setSelectedTheme(ui.theme);
@@ -649,6 +651,8 @@ export default function AdminDashboard({
   // Appearance & Branding State
   const [logoInput, setLogoInput] = useState(() => uiSettings?.logoUrl || centerLogoUrl || localStorage.getItem('triples_logo_url') || '/asset/LOGO DIFFSNOW.png');
   const [menuLogoInput, setMenuLogoInput] = useState(() => uiSettings?.menuLogoUrl || localStorage.getItem('diffsnow_menu_logo_url') || '/asset/LOGO DIFFSNOW.png');
+  const [loginLogoInput, setLoginLogoInput] = useState(() => uiSettings?.loginLogoUrl || localStorage.getItem('diffsnow_login_logo_url') || '');
+  const [loginBgInput, setLoginBgInput] = useState(() => uiSettings?.loginBgUrl || localStorage.getItem('diffsnow_login_bg_url') || '');
   const currentLogo = logoInput || centerLogoUrl || uiSettings?.logoUrl || logoImg;
   const currentMenuLogo = menuLogoInput || currentLogo;
   const [bgInput, setBgInput] = useState(() => uiSettings?.bgUrl || localStorage.getItem('triples_bg_url') || '/asset/diffsnow-bg.png');
@@ -665,6 +669,8 @@ export default function AdminDashboard({
       if (uiSettings.buttonText !== undefined) setButtonText(uiSettings.buttonText);
       if (uiSettings.logoUrl) setLogoInput(uiSettings.logoUrl);
       if (uiSettings.menuLogoUrl) setMenuLogoInput(uiSettings.menuLogoUrl);
+      if (uiSettings.loginLogoUrl !== undefined) setLoginLogoInput(uiSettings.loginLogoUrl);
+      if (uiSettings.loginBgUrl !== undefined) setLoginBgInput(uiSettings.loginBgUrl);
       if (uiSettings.bgUrl) setBgInput(uiSettings.bgUrl);
       if (uiSettings.bgOpacity !== undefined) setBgOpacity(Number(uiSettings.bgOpacity));
       if (uiSettings.theme) setSelectedTheme(uiSettings.theme);
@@ -1159,6 +1165,8 @@ export default function AdminDashboard({
     const cleanButtonText = buttonText.trim() || cleanGangName;
     const cleanLogoUrl = logoInput.trim() || '/asset/LOGO DIFFSNOW.png';
     const cleanMenuLogoUrl = menuLogoInput.trim() || cleanLogoUrl;
+    const cleanLoginLogoUrl = loginLogoInput.trim();
+    const cleanLoginBgUrl = loginBgInput.trim();
     const cleanBgUrl = bgInput.trim() || '/asset/diffsnow-bg.png';
 
     const newSettings = {
@@ -1168,6 +1176,8 @@ export default function AdminDashboard({
       buttonText: cleanButtonText,
       logoUrl: cleanLogoUrl,
       menuLogoUrl: cleanMenuLogoUrl,
+      loginLogoUrl: cleanLoginLogoUrl,
+      loginBgUrl: cleanLoginBgUrl,
       bgUrl: cleanBgUrl,
       bgOpacity: Number(bgOpacity),
       theme: selectedTheme,
@@ -1178,6 +1188,8 @@ export default function AdminDashboard({
     localStorage.setItem('diffsnow_button_text', cleanButtonText);
     localStorage.setItem('triples_logo_url', cleanLogoUrl);
     localStorage.setItem('diffsnow_menu_logo_url', cleanMenuLogoUrl);
+    localStorage.setItem('diffsnow_login_logo_url', cleanLoginLogoUrl);
+    localStorage.setItem('diffsnow_login_bg_url', cleanLoginBgUrl);
     localStorage.setItem('triples_bg_url', cleanBgUrl);
     localStorage.setItem('triples_bg_opacity', String(bgOpacity));
 
@@ -1258,6 +1270,74 @@ export default function AdminDashboard({
         ctx.drawImage(img, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/png', 0.9);
         setMenuLogoInput(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadLoginLogoFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 256;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          }
+        } else {
+          if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        setLoginLogoInput(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadLoginBgFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 1280;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          }
+        } else {
+          if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        setLoginBgInput(dataUrl);
       };
       img.src = ev.target.result;
     };
@@ -2925,6 +3005,213 @@ export default function AdminDashboard({
                 >
                   รีเซ็ตเป็นพื้นหลังเริ่มต้น
                 </button>
+              </div>
+            </GlassCard>
+
+            {/* 🔐 ADMIN LOGIN CUSTOMIZATION (ปรับแต่งโลโก้และพื้นหลังหน้าเข้าสู่ระบบ) */}
+            <GlassCard style={{ marginBottom: '28px', border: '1px solid rgba(56, 189, 248, 0.35)', background: 'linear-gradient(135deg, rgba(8, 22, 42, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                <SectionHeader icon={Icon.lock} title="ปรับแต่งหน้าเข้าสู่ระบบแอดมิน (Admin Login Page)" iconColor="#38bdf8" iconBg="rgba(56, 189, 248, 0.15)" />
+                <button
+                  type="button"
+                  onClick={handleSaveBranding}
+                  style={{
+                    padding: '9px 20px',
+                    background: brandingSaved ? '#10b981' : 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontWeight: '800',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(56, 189, 248, 0.35)',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  {brandingSaved ? '✓ บันทึกสำเร็จ!' : '💾 บันทึกการตั้งค่าหน้า Login'}
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
+                {/* 1. Login Logo */}
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+                    <span>🔴 รูปโลโก้หน้า Login (Crest Logo)</span>
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+                    <div style={{
+                      width: '84px',
+                      height: '84px',
+                      borderRadius: '16px',
+                      background: 'rgba(8, 22, 42, 0.8)',
+                      border: '1.5px solid rgba(56, 189, 248, 0.4)',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '8px'
+                    }}>
+                      <img
+                        src={loginLogoInput || logoInput || '/asset/diffsnow-logo.png'}
+                        alt="Login Crest"
+                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                        onError={e => { e.target.src = '/asset/diffsnow-logo.png'; }}
+                      />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <input
+                        value={loginLogoInput}
+                        onChange={e => setLoginLogoInput(e.target.value)}
+                        placeholder="ใส่ลิงก์รูป หรือเว้นว่างเพื่อใช้โลโก้หลัก..."
+                        style={{ ...INPUT, marginBottom: '8px', border: '1px solid rgba(56, 189, 248, 0.25)' }}
+                      />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <label style={{
+                          padding: '6px 12px',
+                          background: 'rgba(56, 189, 248, 0.15)',
+                          border: '1px solid rgba(56, 189, 248, 0.35)',
+                          color: '#38bdf8',
+                          borderRadius: '8px',
+                          fontSize: '11px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}>
+                          📁 เลือกรูปจากเครื่อง
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadLoginLogoFile}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setLoginLogoInput(logoInput || '')}
+                          style={{
+                            padding: '6px 10px',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          ใช้รูปเดียวกับโลโก้หลัก
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLoginLogoInput('')}
+                          style={{
+                            padding: '6px 10px',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          รีเซ็ต
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Login Background */}
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+                    <span>🔴 รูปพื้นหลังหน้า Login (Login Background)</span>
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+                    <div style={{
+                      width: '84px',
+                      height: '84px',
+                      borderRadius: '16px',
+                      background: 'rgba(8, 22, 42, 0.8)',
+                      border: '1.5px solid rgba(56, 189, 248, 0.4)',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <img
+                        src={loginBgInput || bgInput || '/asset/diffsnow-bg.png'}
+                        alt="Login BG"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <input
+                        value={loginBgInput}
+                        onChange={e => setLoginBgInput(e.target.value)}
+                        placeholder="ใส่ลิงก์รูป หรือเว้นว่างเพื่อใช้พื้นหลังหลัก..."
+                        style={{ ...INPUT, marginBottom: '8px', border: '1px solid rgba(56, 189, 248, 0.25)' }}
+                      />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <label style={{
+                          padding: '6px 12px',
+                          background: 'rgba(56, 189, 248, 0.15)',
+                          border: '1px solid rgba(56, 189, 248, 0.35)',
+                          color: '#38bdf8',
+                          borderRadius: '8px',
+                          fontSize: '11px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}>
+                          📁 เลือกรูปจากเครื่อง
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadLoginBgFile}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setLoginBgInput(bgInput || '')}
+                          style={{
+                            padding: '6px 10px',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          ใช้รูปเดียวกับพื้นหลังหลัก
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLoginBgInput('')}
+                          style={{
+                            padding: '6px 10px',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '8px',
+                            fontSize: '11px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          รีเซ็ต
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </GlassCard>
 
