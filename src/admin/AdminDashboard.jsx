@@ -20,6 +20,8 @@ import {
   fetchRosterEntries,
   fetchSharedMusicSettings,
   saveSharedMusicSettings,
+  fetchSharedUiSettings,
+  saveSharedUiSettings,
   loginFirebaseAuth,
   logoutFirebaseAuth,
   getFirebaseAuthUser,
@@ -224,7 +226,17 @@ function SectionHeader({ icon, title, iconColor, iconBg }) {
 }
 
 // ─── Main Triples Admin Component ─────────────────────────────────────────────
-export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData, onSaveMusicSettings, musicSettings }) {
+export default function AdminDashboard({
+  onLogout,
+  onGoToLiveSite,
+  onRefreshData,
+  onSaveMusicSettings,
+  musicSettings,
+  uiSettings,
+  onSaveUiSettings,
+  centerLogoUrl,
+  onSaveLogoUrl
+}) {
   const [tab, setTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() => {
@@ -254,6 +266,17 @@ export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData
           setMusicUrl(settings.url);
           if (settings.volume !== undefined) setMusicVolume(Number(settings.volume));
           if (settings.layout) setMusicLayout(settings.layout);
+        }
+      });
+      fetchSharedUiSettings().then(ui => {
+        if (ui) {
+          if (ui.gangName !== undefined) setGangName(ui.gangName);
+          if (ui.subtitle !== undefined) setSubtitle(ui.subtitle);
+          if (ui.buttonText !== undefined) setButtonText(ui.buttonText);
+          if (ui.logoUrl) setLogoInput(ui.logoUrl);
+          if (ui.bgUrl) setBgInput(ui.bgUrl);
+          if (ui.bgOpacity !== undefined) setBgOpacity(Number(ui.bgOpacity));
+          if (ui.theme) setSelectedTheme(ui.theme);
         }
       });
     }
@@ -325,8 +348,10 @@ export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData
     profileEmail: ''
   });
 
-  // Settings State
-  const [gangName, setGangName] = useState(() => localStorage.getItem('triples_gang_name') || 'DIFFSNOW');
+  // Settings & Branding State
+  const [gangName, setGangName] = useState(() => uiSettings?.gangName || localStorage.getItem('diffsnow_gang_name') || localStorage.getItem('triples_gang_name') || 'DIFFSNOW');
+  const [subtitle, setSubtitle] = useState(() => uiSettings?.subtitle || localStorage.getItem('diffsnow_subtitle') || 'ICE & SNOW DOMINION');
+  const [buttonText, setButtonText] = useState(() => uiSettings?.buttonText || localStorage.getItem('diffsnow_button_text') || 'DIFFSNOW');
   const [gangSlug, setGangSlug] = useState(() => localStorage.getItem('triples_gang_slug') || 'Diffsnow');
   const [showLandingPage, setShowLandingPage] = useState(() => localStorage.getItem('triples_show_landing') !== 'false');
 
@@ -620,12 +645,32 @@ export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData
 
   const handleTestAndSyncFirebase = handleSyncToFirebase;
 
-  // Appearance State
-  const [logoInput, setLogoInput] = useState(() => localStorage.getItem('triples_logo_url') || '/asset/LOGO DIFFSNOW.png');
-  const [bgInput, setBgInput] = useState(() => localStorage.getItem('triples_bg_url') || '/asset/diffsnow-bg.png');
-  const [bgOpacity, setBgOpacity] = useState(() => Number(localStorage.getItem('triples_bg_opacity') || 40));
-  const [selectedTheme, setSelectedTheme] = useState(() => localStorage.getItem('triples_theme') || 'Apex Azure');
+  // Appearance & Branding State
+  const [logoInput, setLogoInput] = useState(() => uiSettings?.logoUrl || centerLogoUrl || localStorage.getItem('triples_logo_url') || '/asset/LOGO DIFFSNOW.png');
+  const [bgInput, setBgInput] = useState(() => uiSettings?.bgUrl || localStorage.getItem('triples_bg_url') || '/asset/diffsnow-bg.png');
+  const [bgOpacity, setBgOpacity] = useState(() => Number(uiSettings?.bgOpacity ?? (localStorage.getItem('triples_bg_opacity') || 40)));
+  const [selectedTheme, setSelectedTheme] = useState(() => uiSettings?.theme || localStorage.getItem('triples_theme') || 'Apex Azure');
+  const [brandingSaved, setBrandingSaved] = useState(false);
   const [themeSaved, setThemeSaved] = useState(false);
+
+  // Sync state whenever uiSettings or centerLogoUrl changes from Firebase / Parent
+  useEffect(() => {
+    if (uiSettings) {
+      if (uiSettings.gangName !== undefined) setGangName(uiSettings.gangName);
+      if (uiSettings.subtitle !== undefined) setSubtitle(uiSettings.subtitle);
+      if (uiSettings.buttonText !== undefined) setButtonText(uiSettings.buttonText);
+      if (uiSettings.logoUrl) setLogoInput(uiSettings.logoUrl);
+      if (uiSettings.bgUrl) setBgInput(uiSettings.bgUrl);
+      if (uiSettings.bgOpacity !== undefined) setBgOpacity(Number(uiSettings.bgOpacity));
+      if (uiSettings.theme) setSelectedTheme(uiSettings.theme);
+    }
+  }, [uiSettings]);
+
+  useEffect(() => {
+    if (centerLogoUrl) {
+      setLogoInput(centerLogoUrl);
+    }
+  }, [centerLogoUrl]);
 
   // Music State
   const [musicUrl, setMusicUrl] = useState(() => {
@@ -1102,16 +1147,87 @@ export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData
     setTimeout(() => setPreviewSaved(false), 3000);
   };
 
-  // Appearance Save
+  // Appearance & Branding Save
+  const handleSaveBranding = async () => {
+    const cleanGangName = gangName.trim() || 'DIFFSNOW';
+    const cleanSubtitle = subtitle.trim() || 'ICE & SNOW DOMINION';
+    const cleanButtonText = buttonText.trim() || cleanGangName;
+    const cleanLogoUrl = logoInput.trim() || '/asset/LOGO DIFFSNOW.png';
+    const cleanBgUrl = bgInput.trim() || '/asset/diffsnow-bg.png';
+
+    const newSettings = {
+      ...(uiSettings || {}),
+      gangName: cleanGangName,
+      subtitle: cleanSubtitle,
+      buttonText: cleanButtonText,
+      logoUrl: cleanLogoUrl,
+      bgUrl: cleanBgUrl,
+      bgOpacity: Number(bgOpacity),
+      theme: selectedTheme,
+    };
+
+    localStorage.setItem('diffsnow_gang_name', cleanGangName);
+    localStorage.setItem('diffsnow_subtitle', cleanSubtitle);
+    localStorage.setItem('diffsnow_button_text', cleanButtonText);
+    localStorage.setItem('triples_logo_url', cleanLogoUrl);
+    localStorage.setItem('triples_bg_url', cleanBgUrl);
+    localStorage.setItem('triples_bg_opacity', String(bgOpacity));
+
+    if (onSaveLogoUrl) onSaveLogoUrl(cleanLogoUrl);
+    if (onSaveUiSettings) {
+      await onSaveUiSettings(newSettings);
+    } else {
+      try {
+        await saveSharedUiSettings(newSettings);
+      } catch (err) {
+        console.error('Save UI settings failed:', err);
+      }
+    }
+
+    setBrandingSaved(true);
+    setTimeout(() => setBrandingSaved(false), 3000);
+  };
+
+  const handleUploadLogoFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 512;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          }
+        } else {
+          if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        setLogoInput(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveLogo = () => {
-    localStorage.setItem('triples_logo_url', logoInput);
-    alert('บันทึก LOGO สำเร็จ!');
+    handleSaveBranding();
   };
 
   const handleSaveBackground = () => {
-    localStorage.setItem('triples_bg_url', bgInput);
-    localStorage.setItem('triples_bg_opacity', String(bgOpacity));
-    alert('บันทึก BACKGROUND สำเร็จ!');
+    handleSaveBranding();
   };
 
   // Alliance SubGangs
@@ -2412,47 +2528,254 @@ export default function AdminDashboard({ onLogout, onGoToLiveSite, onRefreshData
         {/* ── TAB: APPEARANCE ─────────────────────────────────────────────── */}
         {tab === 'appearance' && (
           <div style={{ maxWidth: '1100px' }}>
-            <GlassCard style={{ marginBottom: '28px' }}>
-              <SectionHeader icon={Icon.appearance} title="Brand Assets" iconColor="#ec4899" iconBg="rgba(236,72,153,0.12)" />
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
-                <div>
-                  <label style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.15em', display: 'block', marginBottom: '12px' }}>Logo URL</label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
-                    <div style={{ width: '104px', height: '104px', borderRadius: '20px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(56,189,248,0.25)', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <img src={logoInput || logoImg} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '8px' }} onError={e => e.target.src = logoImg} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <input value={logoInput} onChange={e => setLogoInput(e.target.value)} placeholder="asset/LOGO DIFFSNOW.png" style={{ ...INPUT, marginBottom: '6px' }} />
-                      <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)' }}>Recommended: Square PNG/JPG (512x512)</div>
-                    </div>
-                  </div>
-                  <button onClick={handleSaveLogo} style={{ padding: '9px 20px', background: '#e2e8f0', color: '#000', border: 'none', borderRadius: '10px', fontWeight: '900', fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer' }}>
-                    SAVE LOGO
-                  </button>
-                </div>
+            {/* 🎨 HERO & BRANDING CUSTOMIZATION (ปรับแต่งคำและโลโก้หน้าแรก) */}
+            <GlassCard style={{ marginBottom: '28px', border: '1px solid rgba(56, 189, 248, 0.4)', background: 'linear-gradient(135deg, rgba(8, 22, 42, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                <SectionHeader icon={Icon.appearance} title="ปรับแต่งข้อความ & โลโก้หน้าแรก (Hero & Branding)" iconColor="#38bdf8" iconBg="rgba(56,189,248,0.15)" />
+                <button
+                  type="button"
+                  onClick={handleSaveBranding}
+                  style={{
+                    padding: '10px 24px',
+                    background: brandingSaved ? '#10b981' : 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '12px',
+                    fontWeight: '800',
+                    fontSize: '13px',
+                    letterSpacing: '0.05em',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(56, 189, 248, 0.35)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  {brandingSaved ? '✓ บันทึกขึ้น Cloud สำเร็จ!' : '💾 บันทึกการตั้งค่าหน้าแรก'}
+                </button>
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
+                {/* 1. Main Title (วงแดงด้านบน: DIFFSNOW) */}
                 <div>
-                  <label style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.15em', display: 'block', marginBottom: '12px' }}>Background URL</label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
-                    <div style={{ width: '104px', height: '104px', borderRadius: '20px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <img src={bgInput || '/asset/diffsnow-bg.png'} alt="BG" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: bgOpacity / 100 }} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <input value={bgInput} onChange={e => setBgInput(e.target.value)} placeholder="asset/diffsnow-bg.png" style={{ ...INPUT, marginBottom: '6px' }} />
-                      <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)' }}>Recommended: 1920x1080 (Darkened)</div>
-                    </div>
-                  </div>
-
-                  <label style={{ fontSize: '10px', fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.15em', display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <span>Background Opacity</span>
-                    <span style={{ color: '#e2e8f0' }}>{bgOpacity}%</span>
+                  <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                    <span>🔴 ข้อความหัวเว็บหลัก (Main Title)</span>
                   </label>
-                  <input type="range" min="0" max="100" value={bgOpacity} onChange={e => setBgOpacity(Number(e.target.value))} style={{ width: '100%', accentColor: '#e2e8f0', cursor: 'pointer', height: '4px' }} />
-
-                  <button onClick={handleSaveBackground} style={{ marginTop: '12px', padding: '9px 20px', background: '#e2e8f0', color: '#000', border: 'none', borderRadius: '10px', fontWeight: '900', fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer' }}>
-                    SAVE BACKGROUND
-                  </button>
+                  <input
+                    value={gangName}
+                    onChange={e => setGangName(e.target.value)}
+                    placeholder="เช่น DIFFSNOW"
+                    style={{ ...INPUT, border: '1px solid rgba(56, 189, 248, 0.3)', background: 'rgba(8, 22, 42, 0.6)', fontSize: '15px', fontWeight: '700' }}
+                  />
+                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>
+                    ข้อความตัวใหญ่ตรงกลางด้านบนสุดของหน้าเว็บ
+                  </div>
                 </div>
+
+                {/* 2. Subtitle (สโลแกนใต้ชื่อ: ICE & SNOW DOMINION) */}
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '800', color: '#7dd3fc', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                    <span>คำบรรยายใต้ชื่อ (Subtitle / Slogan)</span>
+                  </label>
+                  <input
+                    value={subtitle}
+                    onChange={e => setSubtitle(e.target.value)}
+                    placeholder="เช่น ICE & SNOW DOMINION"
+                    style={{ ...INPUT, border: '1px solid rgba(56, 189, 248, 0.2)', background: 'rgba(8, 22, 42, 0.6)' }}
+                  />
+                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>
+                    ข้อความบรรทัดเล็กใต้ชื่อหัวเว็บ
+                  </div>
+                </div>
+
+                {/* 3. Center Button Text (วงแดงปุ่มกลาง: DIFFSNOW) */}
+                <div>
+                  <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                    <span>🔴 ข้อความบนปุ่มกลาง (Center Button Text)</span>
+                  </label>
+                  <input
+                    value={buttonText}
+                    onChange={e => setButtonText(e.target.value)}
+                    placeholder="เช่น DIFFSNOW"
+                    style={{ ...INPUT, border: '1px solid rgba(56, 189, 248, 0.3)', background: 'rgba(8, 22, 42, 0.6)', fontSize: '14px', fontWeight: '600' }}
+                  />
+                  <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>
+                    ข้อความบนปุ่มกดเพื่อเข้าดูรายชื่อสมาชิก (ปุ่มใต้โลโก้)
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Center Logo Image (วงแดงตรงกลาง: รูป LOGO) */}
+              <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                <label style={{ fontSize: '12px', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+                  <span>🔴 รูปภาพโลโก้ตรงกลาง (Center Logo Image)</span>
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+                  <div style={{
+                    width: '110px',
+                    height: '110px',
+                    borderRadius: '20px',
+                    background: 'rgba(8, 22, 42, 0.8)',
+                    border: '2px solid rgba(56, 189, 248, 0.4)',
+                    boxShadow: '0 0 25px rgba(56, 189, 248, 0.25)',
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '8px'
+                  }}>
+                    <img
+                      src={logoInput || logoImg}
+                      alt="Center Logo Preview"
+                      style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                      onError={e => { e.target.src = logoImg; }}
+                    />
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: '260px' }}>
+                    <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                      <input
+                        value={logoInput}
+                        onChange={e => setLogoInput(e.target.value)}
+                        placeholder="ใส่ลิงก์รูปภาพ หรือกดอัปโหลดไฟล์..."
+                        style={{ ...INPUT, flex: 1, border: '1px solid rgba(56, 189, 248, 0.2)' }}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                      <label style={{
+                        padding: '8px 16px',
+                        background: 'rgba(56, 189, 248, 0.15)',
+                        border: '1px solid rgba(56, 189, 248, 0.4)',
+                        color: '#38bdf8',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        transition: 'all 0.2s',
+                      }}>
+                        📁 เลือกรูปจากเครื่อง
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadLogoFile}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setLogoInput('/asset/LOGO DIFFSNOW.png')}
+                        style={{
+                          padding: '8px 14px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: 'rgba(255, 255, 255, 0.6)',
+                          borderRadius: '10px',
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        รีเซ็ตเป็นรูปเริ่มต้น
+                      </button>
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '8px' }}>
+                      รองรับทั้ง URL รูปภาพบนเว็บ หรือกดปุ่ม "เลือกรูปจากเครื่อง" เพื่ออัปโหลดไฟล์รูปภาพของคุณ
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Preview Box */}
+              <div style={{
+                marginTop: '20px',
+                padding: '16px',
+                borderRadius: '14px',
+                background: 'rgba(0, 0, 0, 0.35)',
+                border: '1px dashed rgba(56, 189, 248, 0.3)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center'
+              }}>
+                <div style={{ fontSize: '10px', fontWeight: '800', color: 'rgba(56, 189, 248, 0.8)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '10px' }}>
+                  ตัวอย่างการแสดงผลจริง (LIVE PREVIEW)
+                </div>
+                <div style={{
+                  fontFamily: "'Chakra Petch', sans-serif",
+                  fontWeight: '900',
+                  fontSize: '28px',
+                  letterSpacing: '0.25em',
+                  color: '#ffffff',
+                  textTransform: 'uppercase',
+                  filter: 'drop-shadow(0 0 15px rgba(56, 189, 248, 0.6))',
+                  lineHeight: 1.1,
+                }}>
+                  {gangName || 'DIFFSNOW'}
+                </div>
+                <div style={{
+                  fontFamily: "'Chakra Petch', sans-serif",
+                  fontWeight: '700',
+                  fontSize: '11px',
+                  letterSpacing: '0.3em',
+                  color: '#38bdf8',
+                  textTransform: 'uppercase',
+                  marginTop: '4px',
+                  marginBottom: '14px',
+                }}>
+                  {subtitle || 'ICE & SNOW DOMINION'}
+                </div>
+                <img
+                  src={logoInput || logoImg}
+                  alt="Preview"
+                  style={{ width: '64px', height: '64px', objectFit: 'contain', marginBottom: '14px', filter: 'drop-shadow(0 0 10px rgba(56, 189, 248, 0.5))' }}
+                  onError={e => { e.target.src = logoImg; }}
+                />
+                <div style={{
+                  padding: '8px 24px',
+                  borderRadius: '12px',
+                  background: 'rgba(8, 22, 42, 0.8)',
+                  border: '1px solid rgba(56, 189, 248, 0.5)',
+                  color: '#ffffff',
+                  fontFamily: "'Chakra Petch', sans-serif",
+                  fontWeight: '800',
+                  letterSpacing: '0.2em',
+                  fontSize: '13px',
+                  boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)',
+                }}>
+                  {buttonText || gangName || 'DIFFSNOW'}
+                </div>
+              </div>
+            </GlassCard>
+
+            {/* Background Settings */}
+            <GlassCard style={{ marginBottom: '28px' }}>
+              <SectionHeader icon={Icon.appearance} title="Background Settings" iconColor="#ec4899" iconBg="rgba(236,72,153,0.12)" />
+              <div>
+                <label style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.15em', display: 'block', marginBottom: '12px' }}>Background URL</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
+                  <div style={{ width: '104px', height: '104px', borderRadius: '20px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <img src={bgInput || '/asset/diffsnow-bg.png'} alt="BG" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: bgOpacity / 100 }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <input value={bgInput} onChange={e => setBgInput(e.target.value)} placeholder="asset/diffsnow-bg.png" style={{ ...INPUT, marginBottom: '6px' }} />
+                    <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)' }}>Recommended: 1920x1080 (Darkened)</div>
+                  </div>
+                </div>
+
+                <label style={{ fontSize: '10px', fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.15em', display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <span>Background Opacity</span>
+                  <span style={{ color: '#e2e8f0' }}>{bgOpacity}%</span>
+                </label>
+                <input type="range" min="0" max="100" value={bgOpacity} onChange={e => setBgOpacity(Number(e.target.value))} style={{ width: '100%', accentColor: '#e2e8f0', cursor: 'pointer', height: '4px' }} />
+
+                <button onClick={handleSaveBackground} style={{ marginTop: '12px', padding: '9px 20px', background: '#e2e8f0', color: '#000', border: 'none', borderRadius: '10px', fontWeight: '900', fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer' }}>
+                  SAVE BACKGROUND
+                </button>
               </div>
             </GlassCard>
 

@@ -263,6 +263,9 @@ function App() {
             entries={entries}
             centerLogoUrl={centerLogoUrl}
             theme={uiSettings.theme}
+            gangName={uiSettings.gangName}
+            subtitle={uiSettings.subtitle}
+            buttonText={uiSettings.buttonText}
             onNavigateToAdmin={() => {
               window.history.pushState({}, '', '/adminlogin');
               setCurrentPage('admin');
@@ -274,6 +277,8 @@ function App() {
           <TriplesMembersPage
             entries={entries}
             centerLogoUrl={centerLogoUrl}
+            gangName={uiSettings.gangName}
+            subtitle={uiSettings.subtitle}
             onBack={() => setCurrentPage('public')}
             onSaveProfile={handleSaveEntry}
           />

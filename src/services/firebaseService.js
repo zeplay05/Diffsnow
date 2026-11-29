@@ -27,6 +27,9 @@ export const DEFAULT_MUSIC_SETTINGS = {
 };
 
 export const DEFAULT_UI_SETTINGS = {
+  gangName: 'DIFFSNOW',
+  subtitle: 'ICE & SNOW DOMINION',
+  buttonText: 'DIFFSNOW',
   logoUrl: '',
   bgUrl: '',
   bgOpacity: 40,
@@ -367,8 +370,9 @@ export const saveSharedUiSettings = async (settings) => {
   const { dbUrl, secretToken } = getFirebaseConfig();
   const next = { ...DEFAULT_UI_SETTINGS, ...settings };
   if (!dbUrl) return next;
+  const token = secretToken || DEFAULT_FIREBASE_SECRET;
   let url = `${dbUrl.replace(/\/$/, '')}/siteSettings/ui.json`;
-  if (secretToken) url += `?auth=${secretToken}`;
+  if (token) url += `?auth=${token}`;
   const response = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
   if (!response.ok) throw new Error('Unable to save shared UI settings');
   return next;

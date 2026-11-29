@@ -49,8 +49,10 @@ function groupByRank(entries) {
   return groups;
 }
 
-export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoUrl }) => {
+export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoUrl, gangName = 'DIFFSNOW', subtitle = 'ICE & SNOW DOMINION' }) => {
   const logoSrc = centerLogoUrl || logoImg;
+  const displayTitle = gangName || 'DIFFSNOW';
+  const displaySubtitle = subtitle || 'ICE & SNOW DOMINION';
   const [search, setSearch] = useState('');
   const [profileMember, setProfileMember] = useState(null);
 
@@ -122,7 +124,7 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
                 padding: '0 4px',
                 margin: 0,
               }}>
-                DIFFSNOW
+                {displayTitle}
               </h1>
               {/* Typewriter animated title */}
               <h1
@@ -144,7 +146,7 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
                   filter: 'drop-shadow(0 0 30px rgba(56, 189, 248, 0.6))',
                 }}
               >
-                DIFFSNOW
+                {displayTitle}
               </h1>
             </div>
           </div>
@@ -158,7 +160,7 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
             marginTop: '10px',
             filter: 'drop-shadow(0 0 20px rgba(56, 189, 248, 0.5))',
           }}>
-            ICE & SNOW DOMINION
+            {displaySubtitle}
           </p>
         </div>
 

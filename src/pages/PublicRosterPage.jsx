@@ -17,12 +17,24 @@ const withAlpha = (hex, alpha) => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTriples, centerLogoUrl, theme = 'Apex Azure' }) => {
+export const PublicRosterPage = ({
+  entries,
+  onNavigateToAdmin,
+  onNavigateToTriples,
+  centerLogoUrl,
+  theme = 'Apex Azure',
+  gangName = 'DIFFSNOW',
+  subtitle = 'ICE & SNOW DOMINION',
+  buttonText = 'DIFFSNOW'
+}) => {
   const logoSrc = centerLogoUrl || logoImg;
   const accent = THEME_PALETTES[theme] || THEME_PALETTES['Apex Azure'];
   const accent25 = withAlpha(accent, 0.25);
   const accent15 = withAlpha(accent, 0.15);
   const accent45 = withAlpha(accent, 0.45);
+  const displayTitle = gangName || 'DIFFSNOW';
+  const displaySubtitle = subtitle || 'ICE & SNOW DOMINION';
+  const displayButtonText = buttonText || displayTitle;
 
   return (
     <div style={{
@@ -80,7 +92,7 @@ export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTripl
                 margin: 0,
                 fontFamily: 'var(--font-chakra-petch)'
               }}>
-                DIFFSNOW
+                {displayTitle}
               </h1>
               {/* Actual animated title */}
               <h1 
@@ -102,7 +114,7 @@ export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTripl
                   filter: `drop-shadow(0 0 30px ${withAlpha(accent, 0.65)})`
                 }}
               >
-                DIFFSNOW
+                {displayTitle}
               </h1>
             </div>
           </div>
@@ -117,7 +129,7 @@ export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTripl
             filter: `drop-shadow(0 0 16px ${withAlpha(accent, 0.6)})`,
             fontFamily: 'var(--font-chakra-petch)'
           }}>
-            ICE & SNOW DOMINION
+            {displaySubtitle}
           </p>
         </div>
 
@@ -159,7 +171,7 @@ export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTripl
           width: '100%',
           marginTop: 'auto'
         }}>
-          {/* DIFFSNOW Single Center Button with elevated positioning */}
+          {/* Single Center Button with elevated positioning */}
           <div 
             onClick={onNavigateToTriples}
             className="center-main-btn"
@@ -168,7 +180,7 @@ export const PublicRosterPage = ({ entries, onNavigateToAdmin, onNavigateToTripl
               cursor: 'pointer'
             }}
           >
-            <span>DIFFSNOW</span>
+            <span>{displayButtonText}</span>
           </div>
 
           {/* Footer */}
