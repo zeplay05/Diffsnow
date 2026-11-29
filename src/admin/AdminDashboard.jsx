@@ -647,6 +647,7 @@ export default function AdminDashboard({
 
   // Appearance & Branding State
   const [logoInput, setLogoInput] = useState(() => uiSettings?.logoUrl || centerLogoUrl || localStorage.getItem('triples_logo_url') || '/asset/LOGO DIFFSNOW.png');
+  const currentLogo = logoInput || centerLogoUrl || uiSettings?.logoUrl || logoImg;
   const [bgInput, setBgInput] = useState(() => uiSettings?.bgUrl || localStorage.getItem('triples_bg_url') || '/asset/diffsnow-bg.png');
   const [bgOpacity, setBgOpacity] = useState(() => Number(uiSettings?.bgOpacity ?? (localStorage.getItem('triples_bg_opacity') || 40)));
   const [selectedTheme, setSelectedTheme] = useState(() => uiSettings?.theme || localStorage.getItem('triples_theme') || 'Apex Azure');
@@ -1343,7 +1344,7 @@ export default function AdminDashboard({
           </svg>
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <img src={logoImg} alt={gangName} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+          <img src={currentLogo} alt={gangName} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
           <span style={{ fontWeight: 800, fontSize: '15px', letterSpacing: '0.12em', color: '#ffffff', textTransform: 'uppercase' }}>
             {gangName}
           </span>
@@ -1392,7 +1393,7 @@ export default function AdminDashboard({
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
-                  <img src={logoImg} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }} />
+                  <img src={currentLogo} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }} />
                 </div>
                 <div>
                   <div style={{ fontWeight: '900', fontSize: '13px', color: '#fff', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -1856,7 +1857,7 @@ export default function AdminDashboard({
                       const rankNum = getRankNumber(item);
                       const rawAvatar = (item.imageUrl || item.avatar || '').trim();
                       const isDefault = !rawAvatar || rawAvatar.includes('LOGO DIFFSNOW') || rawAvatar.includes('LOGO_NO.BK_Sameweknow') || rawAvatar.includes('LOGO%20DIFFSNOW');
-                      const avatarSrc = isDefault ? logoImg : rawAvatar;
+                      const avatarSrc = isDefault ? currentLogo : rawAvatar;
 
                       return (
                         <tr key={item.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
@@ -1867,8 +1868,8 @@ export default function AdminDashboard({
                                 alt={name}
                                 style={{ width: '100%', height: '100%', objectFit: isDefault ? 'contain' : 'cover' }}
                                 onError={e => {
-                                  if (e.target.src !== logoImg) {
-                                    e.target.src = logoImg;
+                                  if (e.target.src !== currentLogo) {
+                                    e.target.src = currentLogo;
                                   }
                                 }}
                               />
@@ -3590,10 +3591,10 @@ export default function AdminDashboard({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px', flexWrap: 'wrap' }}>
                   <div style={{ width: '60px', height: '60px', borderRadius: '12px', background: 'rgba(0,0,0,0.5)', border: '1.5px solid rgba(56,189,248,0.5)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 15px rgba(0,0,0,0.6)' }}>
                     <img
-                      src={form.imageUrl || logoImg}
+                      src={form.imageUrl || currentLogo}
                       alt="Avatar Preview"
-                      style={{ width: '100%', height: '100%', objectFit: (form.imageUrl && form.imageUrl !== logoImg) ? 'cover' : 'contain' }}
-                      onError={e => { e.target.src = logoImg; }}
+                      style={{ width: '100%', height: '100%', objectFit: (form.imageUrl && form.imageUrl !== currentLogo) ? 'cover' : 'contain' }}
+                      onError={e => { e.target.src = currentLogo; }}
                     />
                   </div>
 
