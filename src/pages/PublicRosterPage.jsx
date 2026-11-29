@@ -27,7 +27,7 @@ export const PublicRosterPage = ({
   subtitle = 'ICE & SNOW DOMINION',
   buttonText = 'DIFFSNOW'
 }) => {
-  const logoSrc = centerLogoUrl || logoImg;
+  const logoSrc = centerLogoUrl || '';
   const accent = THEME_PALETTES[theme] || THEME_PALETTES['Apex Azure'];
   const accent25 = withAlpha(accent, 0.25);
   const accent15 = withAlpha(accent, 0.15);
@@ -148,10 +148,11 @@ export const PublicRosterPage = ({
           }}
         >
           <img 
-            src={logoSrc} 
-            alt="DIFFSNOW LOGO" 
+            src={logoSrc || undefined} 
+            alt="" 
             className="center-hero-logo"
             style={{
+              visibility: logoSrc ? 'visible' : 'hidden',
               width: 'clamp(170px, 38vw, 240px)',
               height: 'clamp(170px, 38vw, 240px)',
               maxWidth: 'min(240px, 75vw)',

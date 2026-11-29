@@ -30,11 +30,12 @@ export const DEFAULT_UI_SETTINGS = {
   gangName: 'DIFFSNOW',
   subtitle: 'ICE & SNOW DOMINION',
   buttonText: 'DIFFSNOW',
-  logoUrl: '/asset/diffsnow-logo.png',
-  menuLogoUrl: '/asset/diffsnow-logo.png',
-  loginLogoUrl: '/asset/diffsnow-logo.png',
-  loginBgUrl: '/asset/diffsnow-bg.png',
-  bgUrl: '/asset/diffsnow-bg.png',
+  // Leave empty: real images come from cache/Firebase, so no hard-coded old image flashes on refresh
+  logoUrl: '',
+  menuLogoUrl: '',
+  loginLogoUrl: '',
+  loginBgUrl: '',
+  bgUrl: '',
   bgOpacity: 40,
   theme: 'Apex Azure'
 };

@@ -30,9 +30,7 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   position: relative;
-  background-image: 
-    linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.70)),
-    url('/asset/diffsnow-bg.png');
+  background-image: linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.70));
   background-size: cover;
   background-position: center;
   background-attachment: fixed;

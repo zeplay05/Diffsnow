@@ -6,8 +6,6 @@
     <title>Diffsnow</title>
     <link rel="icon" type="image/png" href="/asset/diffsnow-logo.png" />
     <link rel="apple-touch-icon" href="/asset/diffsnow-logo.png" />
-    <link rel="preload" as="image" href="/asset/diffsnow-logo.png" />
-    <link rel="preload" as="image" href="/asset/diffsnow-bg.png" />
 
     <!-- Google Fonts: Chakra Petch & Prompt -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,7 +24,7 @@
     <style>
       html, body {
         background-color: #030712;
-        background-image: linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.70)), url('/asset/diffsnow-bg.png');
+        background-image: linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.70));
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
@@ -35,6 +33,24 @@
     </style>
   </head>
   <body>
+    <script>
+      // Apply the latest saved background immediately (before React loads) so no old image flashes
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('diffsnow_shared_ui_settings') || 'null');
+          if (!s) return;
+          var isAdmin = /adminlogin|admin/i.test(location.pathname + location.hash);
+          var url = isAdmin ? (s.loginBgUrl || s.bgUrl) : s.bgUrl;
+          var op = Number(s.bgOpacity != null ? s.bgOpacity : 40);
+          var a = ((100 - op) / 100).toFixed(2), b = Math.min(1, Number(a) + 0.1).toFixed(2);
+          if (url && !isAdmin) {
+            document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,' + a + '),rgba(0,0,0,' + b + ')),url("' + url + '")';
+          }
+          if (url) { var i = new Image(); i.src = url; }
+          if (s.logoUrl) { var l = new Image(); l.src = s.logoUrl; }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

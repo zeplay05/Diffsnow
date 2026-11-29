@@ -49,7 +49,8 @@ function App() {
         }
       }
     } catch {}
-    return getCenterLogoUrl();
+    // No cache yet (first visit): render nothing until Firebase answers, instead of an old bundled logo
+    return '';
   });
   const [musicSettings, setMusicSettings] = useState(DEFAULT_MUSIC_SETTINGS);
   const [uiSettings, setUiSettings] = useState(() => {
@@ -160,11 +161,9 @@ function App() {
     const savedOpacity = Number(uiSettings.bgOpacity ?? 40);
     const darkAlpha = ((100 - savedOpacity) / 100).toFixed(2);
     const darkAlpha2 = Math.min(1, Number(darkAlpha) + 0.1).toFixed(2);
-    const imgUrl = savedUrl || '/asset/diffsnow-bg.png';
-    document.body.style.backgroundImage = [
-      `linear-gradient(rgba(0,0,0,${darkAlpha}),rgba(0,0,0,${darkAlpha2}))`,
-      `url('${imgUrl}')`
-    ].join(',');
+    const layers = [`linear-gradient(rgba(0,0,0,${darkAlpha}),rgba(0,0,0,${darkAlpha2}))`];
+    if (savedUrl) layers.push(`url('${savedUrl}')`);
+    document.body.style.backgroundImage = layers.join(',');
     document.body.style.backgroundColor = '#030712';
     document.body.style.backgroundSize = 'cover';
     document.body.style.backgroundPosition = 'center';

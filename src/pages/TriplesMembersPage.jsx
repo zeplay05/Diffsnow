@@ -53,7 +53,7 @@ function groupByRank(entries) {
 }
 
 export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoUrl, gangName = 'DIFFSNOW', subtitle = 'ICE & SNOW DOMINION' }) => {
-  const logoSrc = centerLogoUrl || logoImg;
+  const logoSrc = centerLogoUrl || '';
   const displayTitle = gangName || 'DIFFSNOW';
   const displaySubtitle = subtitle || 'ICE & SNOW DOMINION';
   const [search, setSearch] = useState('');
@@ -170,9 +170,10 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
         {/* Logo */}
         <div style={{ display: 'flex', justifyContent: 'center', margin: 'clamp(14px, 3vh, 24px) 0' }}>
           <img
-            src={logoSrc}
-            alt="DIFFSNOW Logo"
+            src={logoSrc || undefined}
+            alt=""
             style={{
+              visibility: logoSrc ? 'visible' : 'hidden',
               width: 'clamp(160px, 36vw, 240px)',
               height: 'clamp(160px, 36vw, 240px)',
               maxWidth: 'min(240px, 75vw)',
