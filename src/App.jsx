@@ -123,6 +123,13 @@ function App() {
     });
   }, []);
 
+  // Dynamic Page Title
+  useEffect(() => {
+    if (uiSettings.gangName) {
+      document.title = uiSettings.gangName;
+    }
+  }, [uiSettings.gangName]);
+
   // Apply saved background settings
   useEffect(() => {
     const savedUrl = uiSettings.bgUrl || '';
@@ -305,7 +312,7 @@ function App() {
       {currentPage !== 'admin' && <MusicPlayer settings={musicSettings} />}
 
       {/* Floating REQUEST button (Only on Home Page) */}
-      {currentPage === 'public' && <JoinRequestModal />}
+      {currentPage === 'public' && <JoinRequestModal gangName={uiSettings.gangName} />}
     </div>
   );
 }

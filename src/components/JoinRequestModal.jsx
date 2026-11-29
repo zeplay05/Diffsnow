@@ -9,7 +9,7 @@ import { submitJoinRequest } from '../services/joinRequestService';
    - Step 2: fill the form  (facebook name, facebook url)
    - Step 3: success screen
 ────────────────────────────────────────────────────────────── */
-export const JoinRequestModal = () => {
+export const JoinRequestModal = ({ gangName = 'DIFFSNOW' }) => {
   const [isOpen, setIsOpen] = useState(false);
   // step: 'passcode' | 'form' | 'success'
   const [step, setStep] = useState('passcode');
@@ -488,7 +488,7 @@ export const JoinRequestModal = () => {
             </h2>
             <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, fontFamily: "'Inter', sans-serif", margin: '0 0 28px' }}>
               แอดมินจะตรวจสอบข้อมูลของคุณและยืนยันคำขอในเร็วๆ นี้<br />
-              ขอบคุณที่สนใจเข้าร่วม <strong style={{ color: '#38bdf8' }}>DIFFSNOW</strong>!
+              ขอบคุณที่สนใจเข้าร่วม <strong style={{ color: '#38bdf8' }}>{gangName || 'DIFFSNOW'}</strong>!
             </p>
             <button
               onClick={handleClose}
