@@ -142,6 +142,10 @@ function App() {
       'radial-gradient(circle at 50% 35%, rgba(56,189,248,0.12) 0%, transparent 65%)',
       `url('${imgUrl}')`
     ].join(',');
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundRepeat = 'no-repeat';
+    document.body.style.backgroundAttachment = 'fixed';
   }, [uiSettings]);
 
   const showToast = (text) => {

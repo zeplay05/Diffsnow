@@ -12,6 +12,10 @@ html, body {
   font-family: 'Prompt', sans-serif !important;
   color: #e0f2fe;
   background: #030712;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }

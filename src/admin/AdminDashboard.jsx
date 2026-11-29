@@ -2918,6 +2918,13 @@ export default function AdminDashboard({
                 <button onClick={handleSaveBackground} style={{ marginTop: '12px', padding: '9px 20px', background: '#e2e8f0', color: '#000', border: 'none', borderRadius: '10px', fontWeight: '900', fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', cursor: 'pointer' }}>
                   SAVE BACKGROUND
                 </button>
+                <button
+                  type="button"
+                  onClick={() => { setBgInput('/asset/diffsnow-bg.png'); }}
+                  style={{ marginTop: '12px', marginLeft: '10px', padding: '9px 16px', background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', fontWeight: '700', fontSize: '12px', cursor: 'pointer' }}
+                >
+                  รีเซ็ตเป็นพื้นหลังเริ่มต้น
+                </button>
               </div>
             </GlassCard>
 

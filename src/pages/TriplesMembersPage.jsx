@@ -6,6 +6,7 @@ import { MemberProfileModal } from '../components/MemberProfileModal';
 
 // Rank helper functions
 export const getMemberRankNumber = (m) => {
+  if (!m) return 4;
   if (m.rankOrder !== undefined && m.rankOrder !== '' && !isNaN(Number(m.rankOrder))) {
     const n = Number(m.rankOrder);
     if (n >= 4) return 4;
@@ -19,6 +20,7 @@ export const getMemberRankNumber = (m) => {
 };
 
 export const getMemberRoleName = (m) => {
+  if (!m) return 'MEMBER';
   if (m.role && m.role.trim()) {
     const r = m.role.trim().toUpperCase();
     if (r === 'FOUNDER') return 'HEAD';
@@ -42,6 +44,7 @@ const RANK_CONFIG = {
 function groupByRank(entries) {
   const groups = { 1: [], 2: [], 3: [], 4: [] };
   (entries || []).forEach(m => {
+    if (!m) return;
     let num = getMemberRankNumber(m);
     if (!groups[num]) num = 4;
     groups[num].push(m);
@@ -327,7 +330,7 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
                   gap: 'clamp(12px, 2vw, 16px)',
                 }}>
                   {mems.map(m => (
-                    <MemberCard key={m.id || m.robloxId || m.username} m={m} rank={rank} cfg={cfg} onManageProfile={setProfileMember} />
+                    <MemberCard key={m.id || m.robloxId || m.username} m={m} rank={rank} cfg={cfg} onManageProfile={setProfileMember} fallbackLogo={logoSrc} />
                   ))}
                 </div>
               </div>
@@ -349,7 +352,8 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
 };
 
 // Individual member card component
-function MemberCard({ m, onManageProfile }) {
+function MemberCard({ m, onManageProfile, fallbackLogo }) {
+  if (!m) return null;
   const name = m.name || m.username || 'Unknown';
   const role = getMemberRoleName(m);
   const fb = m.facebook || (m.socialLink && m.socialLink.includes('facebook') ? m.socialLink : (m.social && !m.social.includes('instagram') && !m.social.includes('tiktok') ? m.social : ''));
@@ -395,7 +399,7 @@ function MemberCard({ m, onManageProfile }) {
           member={m}
           size={48}
           borderRadius="50%"
-          fallback={logoSrc}
+          fallback={fallbackLogo || logoImg}
           style={{ border: '1.5px solid rgba(56,189,248,0.4)' }}
         />
         <div style={{ position: 'absolute', bottom: '0px', right: '0px', width: '10px', height: '10px', background: '#22c55e', borderRadius: '50%', border: '2px solid #030712' }} />
