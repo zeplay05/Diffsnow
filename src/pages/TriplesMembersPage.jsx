@@ -52,8 +52,10 @@ function groupByRank(entries) {
   return groups;
 }
 
-export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoUrl, gangName = 'DIFFSNOW', subtitle = 'ICE & SNOW DOMINION' }) => {
+export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoUrl, defaultAvatarUrl, gangName = 'DIFFSNOW', subtitle = 'ICE & SNOW DOMINION' }) => {
   const logoSrc = centerLogoUrl || '';
+  // Default member avatar = same image the admin list shows (Appearance → menu logo)
+  const memberFallback = defaultAvatarUrl || logoSrc || logoImg;
   const displayTitle = gangName || 'DIFFSNOW';
   const displaySubtitle = subtitle || 'ICE & SNOW DOMINION';
   const [search, setSearch] = useState('');
@@ -331,7 +333,7 @@ export const TriplesMembersPage = ({ entries, onBack, onSaveProfile, centerLogoU
                   gap: 'clamp(12px, 2vw, 16px)',
                 }}>
                   {mems.map(m => (
-                    <MemberCard key={m.id || m.robloxId || m.username} m={m} rank={rank} cfg={cfg} onManageProfile={setProfileMember} fallbackLogo={logoSrc} />
+                    <MemberCard key={m.id || m.robloxId || m.username} m={m} rank={rank} cfg={cfg} onManageProfile={setProfileMember} fallbackLogo={memberFallback} />
                   ))}
                 </div>
               </div>

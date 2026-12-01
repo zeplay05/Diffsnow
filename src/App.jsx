@@ -311,6 +311,7 @@ function App() {
           <TriplesMembersPage
             entries={entries}
             centerLogoUrl={centerLogoUrl}
+            defaultAvatarUrl={uiSettings.menuLogoUrl || uiSettings.logoUrl || centerLogoUrl}
             gangName={uiSettings.gangName}
             subtitle={uiSettings.subtitle}
             onBack={() => setCurrentPage('public')}
